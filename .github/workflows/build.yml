@@ -22,6 +22,26 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Build APKs
         run: ./gradlew assembleDebug assembleRelease --stacktrace
+      - name: Sign release APK
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::warning::Signing secrets are not set, so the release APK is unsigned."
+            exit 0
+          fi
+          key="$RUNNER_TEMP/release.keystore"
+          trap 'rm -f "$key"' EXIT
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$key"
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          dir=build/outputs/apk/release
+          unsigned=$(ls "$dir"/*-unsigned.apk)
+          signed="$dir/FluxPlay-release-signed.apk"
+          "$tools/apksigner" sign --ks "$key" --ks-pass env:KEYSTORE_PASSWORD --out "$signed" "$unsigned"
+          "$tools/apksigner" verify --print-certs "$signed"
+          rm "$unsigned"
       - uses: actions/upload-artifact@v7
         with:
           name: FluxPlay-apk
