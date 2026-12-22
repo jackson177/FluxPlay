@@ -1,7 +1,7 @@
 # Flux Play Android
 
 Application ID dev.fluxwave.play
-Version 1.5.2
+Version 1.5.6
 
 Open this folder in Android Studio with Android SDK 37.2 installed. Build an unsigned release with gradlew.bat assembleRelease on Windows or ./gradlew assembleRelease on Linux or macOS. The private signing key is excluded.
 

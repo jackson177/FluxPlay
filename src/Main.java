@@ -333,23 +333,9 @@ public class Main extends Activity {
                 caption.setAutoSizeTextTypeUniformWithConfiguration(9,12,1,android.util.TypedValue.COMPLEX_UNIT_SP);
                 caption.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             }
-            if(selected&&before>=0&&before!=tab&&motion()){
-                int from=before;
-                if(mark!=3)pill.addOnLayoutChangeListener(new View.OnLayoutChangeListener(){
-                    public void onLayoutChange(View v,int a,int b,int c,int d,int e,int f,int g,int k){
-                        v.removeOnLayoutChangeListener(this);
-                        float delta=(from-j)*(wide()?slot.getHeight()+dp(5):slot.getWidth());
-                        tile.setClipChildren(false);slot.setClipChildren(false);
-                        if(wide())v.setTranslationY(delta);else v.setTranslationX(delta);
-                        v.setScaleX(1.24f);v.animate().translationX(0).translationY(0).scaleX(1).setDuration(ms(245)).start();
-                    }
-                });
-                symbol.setImageDrawable(new TransitionDrawable(new Drawable[]{getDrawable(normal[i]),getDrawable(active[i])}));
-                TransitionDrawable transition=(TransitionDrawable)symbol.getDrawable();transition.setCrossFadeEnabled(true);transition.startTransition(ms(200));
-                enter(symbol);
-            }else if(mark!=3&&selected&&!keep&&motion()){
-                pill.setScaleX(.12f);pill.animate().scaleX(1).setDuration(ms(155))
-                    .setInterpolator(new android.view.animation.PathInterpolator(.18f,0,.12f,1)).start();
+            if(mark!=3&&selected&&before>=0&&before!=i&&motion()){
+                pill.setScaleX(.4f);pill.animate().scaleX(1).setDuration(ms(180))
+                    .setInterpolator(new android.view.animation.PathInterpolator(.2f,0,0,1)).start();
             }
         }
     }
@@ -1242,7 +1228,7 @@ public class Main extends Activity {
         toggle(page,s_apps,"Detect games","Show apps marked as games by Android","detect",true,()->{collect();render(true);scan();});
         toggle(page,s_public,"Online covers","Get daily artwork from Google Play and VALORANT map art from Riot.","art",true,null);
         item(page,s_add,"Add games","Include apps that Android missed",this::picker);
-        item(page,s_info,"Flux Play 1.5.2","About and privacy",this::about);
+        item(page,s_info,"Flux Play 1.5.6","About and privacy",this::about);
     }
     void playGames(){
         String id="com.google.android.play.games";
@@ -1250,7 +1236,7 @@ public class Main extends Activity {
         open(i!=null?i:new Intent(Intent.ACTION_VIEW,Uri.parse("https://play.google.com/store/apps/details?id="+id)));
     }
     void about(){
-        LinearLayout a=sheet("Flux Play 1.5.2");
+        LinearLayout a=sheet("Flux Play 1.5.6");
         add(a,label("Your library and usage records stay on this device. Online covers request game listings from Google Play and VALORANT map artwork from Riot. News uses Pocket Gamer and Android Central. Both online features can be turned off.",15,sub,450),F,W,8);
         add(a,label("Google Play Games opens separately. Flux Play doesn’t sign into your Google account or read achievements from other games.",15,sub,450),F,W,17);
         add(a,label("Material Symbols by Google  ·  Apache License 2.0",14,tint,500),F,W,18);
@@ -1264,7 +1250,6 @@ public class Main extends Activity {
         item(a,s_home,"Navigation indicator",new String[]{"Pill","Circle","Underline","None"}[p.getInt("indicator",0)],this::indicatorOptions);
         toggle(a,s_text_fields,"Navigation labels",null,"labels",true,redraw);
         item(a,s_palette,"Style & motion","Theme, colors, spacing, typography and speed",this::detailsStyle);
-        toggle(a,s_visibility_off,"Auto-hide floating bar","Scroll up to bring it back","autoHide",false,redraw);
         toggle(a,discover,"Discover games button","Open the Games section of Google Play","discoverButton",true,redraw);
         toggle(a,s_tune,"Reduce motion",null,"reduce",false,null);
     }
@@ -1355,6 +1340,8 @@ public class Main extends Activity {
     TextView discoverLabel;
     ImageView discoverIcon;
     boolean discoverCollapsed;
+    int expandedWidth;
+    android.animation.ValueAnimator resize;
     void discoverGames(){
         Uri gamesPage=Uri.parse("https://play.google.com/store/games");
         try{startActivity(new Intent(Intent.ACTION_VIEW,gamesPage).setPackage("com.android.vending"));}
@@ -1372,43 +1359,40 @@ public class Main extends Activity {
         });
     }
     void floatingControls(){
+        if(resize!=null)resize.cancel();
+        resize=null;
         fab=null;
         if((tab==0||tab==1&&isLibrary())&&p.getBoolean("discoverButton",true)){
-            fab=put(root,style(new LinearLayout(this),tint,28,this::discoverGames),W,56,BOTTOM|RIGHT,18,86);
-            fab.setGravity(CENTER);pad(fab,18,0);fab.setElevation(dp(5));
+            fab=put(root,style(new LinearLayout(this),tint,14,this::discoverGames),W,56,BOTTOM|RIGHT,18,86);
+            fab.setGravity(CENTER_VERTICAL|LEFT);pad(fab,13,0);fab.setElevation(dp(5));
             discoverIcon=add(fab,icon(discover,tint==0?ink:on),30,30,0);discoverIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            discoverLabel=add(fab,single(label("Discover games",17,on,650)),W,W,10);
-            discoverLabel.setAutoSizeTextTypeUniformWithConfiguration(12,17,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-            if(motion()){
-                fab.setScaleX(.82f);fab.setScaleY(.82f);discoverIcon.setRotation(-12);
-                fab.animate().scaleX(1).scaleY(1).setDuration(ms(260)).setInterpolator(new android.view.animation.PathInterpolator(.18f,.8f,.18f,1)).start();
-                discoverIcon.animate().rotation(0).setDuration(ms(340)).setInterpolator(new android.view.animation.OvershootInterpolator()).start();
-            }
+            discoverLabel=add(fab,single(label("Discover games",16,on,650)),W,W,10);
+            discoverCollapsed=false;expandedWidth=0;
         }
-        boolean hide=!wide()&&enabled("floating")&&enabled("autoHide");
         scroll.setOnScrollChangeListener(new View.OnScrollChangeListener(){
-            int last;
             public void onScrollChange(View v,int x,int y,int ox,int oy){
-                if(Math.abs(y-last)<dp(12)&&y>0)return;
-                boolean down=y>last&&y>dp(70)&&v.canScrollVertically(1);last=y;
-                if(hide)dock.animate().translationY(down?dock.getHeight()+bottom+dp(20):0).setDuration(motion()?ms(180):0);
+                if(y==oy)return;
+                boolean down=y>0&&(y>oy||!v.canScrollVertically(1));
                 if(fab!=null)collapseDiscover(down);
             }
         });
     }
     void collapseDiscover(boolean collapsed){
         if(fab==null||discoverCollapsed==collapsed)return;
+        int from=fab.getWidth();
+        if(from<=0)return;
+        if(resize!=null)resize.cancel();
         discoverCollapsed=collapsed;
-        int from=fab.getWidth(),to=dp(collapsed?56:238);
-        android.animation.ValueAnimator size=android.animation.ValueAnimator.ofInt(from,to);
-        size.setDuration(ms(220));
+        if(expandedWidth==0)expandedWidth=from;
+        android.animation.ValueAnimator size=android.animation.ValueAnimator.ofInt(from,collapsed?dp(56):expandedWidth);
+        resize=size;
+        size.setDuration(ms(180));
         size.addUpdateListener(a->{android.view.ViewGroup.LayoutParams lp=fab.getLayoutParams();lp.width=(int)a.getAnimatedValue();fab.setLayoutParams(lp);});
         size.start();
         if(discoverLabel!=null){
-            discoverLabel.animate().alpha(collapsed?0:1).setDuration(ms(130)).withEndAction(()->discoverLabel.setVisibility(collapsed?View.INVISIBLE:View.VISIBLE)).start();
+            discoverLabel.animate().alpha(collapsed?0:1).setDuration(ms(90)).withEndAction(()->discoverLabel.setVisibility(collapsed?View.INVISIBLE:View.VISIBLE)).start();
         }
-        if(discoverIcon!=null)discoverIcon.animate().rotation(collapsed?90:0).setDuration(ms(200)).start();
-        fab.setPadding(dp(collapsed?0:18),0,dp(collapsed?0:18),0);
+        if(!collapsed&&discoverLabel!=null)discoverLabel.setVisibility(View.VISIBLE);
     }
     void choice(LinearLayout panel,String title,String key,int def,String[] names,Runnable after){
         int selected=p.getInt(key,def);
