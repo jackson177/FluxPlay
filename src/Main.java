@@ -215,8 +215,10 @@ public class Main extends Activity {
     LinearLayout header(String title){
         LinearLayout head=add(page,h(),F,74,0);
         if(title==null){
-            ImageView logoView=icon(logo,0);logoView.setScaleType(ImageView.ScaleType.FIT_CENTER);add(head,logoView,39,39,0);
-            add(head,label("Flux ",26,ink,720),W,W,7);add(head,single(label("Play",26,tint,720)),0,W,0);
+            boolean themedIcon=p.getBoolean("themedHeaderIcon",false);
+            ImageView logoView=icon(themedIcon?ic_header_themed:ic_header_unthemed,themedIcon?tint:0);
+            logoView.setScaleType(ImageView.ScaleType.FIT_CENTER);add(head,logoView,30,30,0);
+            add(head,label("Flux ",26,ink,720),W,W,10);add(head,single(label("Play",26,tint,720)),0,W,0);
         }else add(head,single(label(title,30,ink,680)),0,W,0);
         return head;
     }
@@ -1410,6 +1412,7 @@ public class Main extends Activity {
         choice(a,"Theme","theme",enabled("light")?1:2,new String[]{"System","Light","Dark","AMOLED"},update);
         choice(a,"Colors","colorMode",0,new String[]{"Flux","Custom","Featured game"},update);
         if(p.getInt("colorMode",0)==0&&Build.VERSION.SDK_INT>=31)toggle(a,s_palette,"Wallpaper colors","Use the browser palette","dynamic",true,()->{palette();render(true);});
+        toggle(a,s_palette,"Themed top icon","Tint the header app icon to match your theme","themedHeaderIcon",false,()->render(true));
         if(p.getInt("colorMode",0)==1)swatches(a,"seed",update);
         if(p.getInt("colorMode",0)==2)add(a,label("Visit Home to sample the featured cover. The palette follows on your next screen.",14,sub,450),F,W,10);
         choice(a,"Card corners","corners",0,new String[]{"Rounded","Squircle","Soft square"},update);
