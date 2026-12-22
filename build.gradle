@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' version '9.2.1' }
+android {
+    namespace 'dev.fluxwave.play'
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
+    defaultConfig {
+        applicationId 'dev.fluxwave.play'
+        minSdk 29
+        targetSdk 35
+        versionCode 12
+        versionName '1.5.2'
+    }
+    sourceSets.main {
+        manifest.srcFile 'AndroidManifest.xml'
+        java.srcDirs = ['src']
+        res.srcDirs = ['res']
+        assets.srcDirs = ['assets']
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+
