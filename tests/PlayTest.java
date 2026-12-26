@@ -55,24 +55,16 @@ public class PlayTest {
             View.MeasureSpec.makeMeasureSpec(1720,View.MeasureSpec.EXACTLY));
         main.root.layout(0,0,784,1720);
     }
-    void frame(String key){
-        Bitmap b=Bitmap.createBitmap(784,1720,Bitmap.Config.ARGB_8888);
-        main.root.draw(new Canvas(b));
-        java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();
-        Bitmap.createScaledBitmap(b,392,860,true).compress(Bitmap.CompressFormat.JPEG,93,bytes);
-        String data=android.util.Base64.encodeToString(bytes.toByteArray(),2);
-        for(int i=0;i<data.length();i+=2800)System.out.println("screen-"+key+" "+data.substring(i,Math.min(i+2800,data.length())));
-    }
     @Test public void navigation(){
         assertEquals(0,((PlayDock)main.dock).lit);
         assertEquals(-1,PlayDock.litAt(.5f));
         assertEquals(1,PlayDock.litAt(.92f));
-        frame("home");
+
         for(int i=1;i<=3;i++){
             main.dock.getChildAt(i).performClick();layout();
             assertEquals(i,main.tab);
             assertEquals(i,((PlayDock)main.dock).lit);
-            if(i<3)frame(i==1?"library":"stats");
+
         }
     }
     @Test public void discover(){
