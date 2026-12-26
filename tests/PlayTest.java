@@ -11,7 +11,7 @@ import org.robolectric.*;
 import org.robolectric.annotation.*;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk=33,qualifiers="w392dp-h860dp-xhdpi-night")
+@Config(sdk=33,qualifiers="w392dp-h860dp-night-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PlayTest {
     Main main;
