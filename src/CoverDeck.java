@@ -113,7 +113,9 @@ final class CoverDeck extends ViewGroup {
         host.featured=(String)getChildAt(selected).getTag();selectArt();
         if(!motion||page==selected){page=selected;place();return;}
         anim=ValueAnimator.ofFloat(page,selected);anim.setDuration(host.ms(365));
-        anim.setInterpolator(new PathInterpolator(.18f,.85f,.18f,1));
+        anim.setInterpolator(Expressive.SETTLE);
+        View launch=getChildAt(selected).findViewWithTag("launch");
+        if(launch!=null)Bloom.pop(host,launch);
         anim.addUpdateListener(a->{page=(float)a.getAnimatedValue();place();});anim.start();
         sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_SCROLLED);
     }

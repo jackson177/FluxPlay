@@ -67,7 +67,7 @@ public class Main extends Activity {
         soft=colors.secondary;green=colors.highlight;bar=colors.nav;
         root.setBackgroundColor(bg);
         getWindow().setNavigationBarDividerColor(Color.TRANSPARENT);
-        getWindow().setNavigationBarColor(p.getBoolean("floating",false)?Color.TRANSPARENT:bar);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
         int flags=View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
         if(light)flags|=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         getWindow().getDecorView().setSystemUiVisibility(flags);
@@ -217,8 +217,12 @@ public class Main extends Activity {
         if(title==null){
             boolean themedIcon=p.getBoolean("themedHeaderIcon",false);
             ImageView logoView=icon(themedIcon?ic_header_themed:ic_header_unthemed,themedIcon?tint:0);
-            logoView.setScaleType(ImageView.ScaleType.FIT_CENTER);add(head,logoView,30,30,0);
-            add(head,label("Flux ",26,ink,720),W,W,10);add(head,single(label("Play",26,tint,720)),0,W,0);
+            logoView.setScaleType(ImageView.ScaleType.FIT_CENTER);add(head,logoView,38,38,0);
+            logoView.setContentDescription("Toggle themed logo");
+            logoView.setOnClickListener(v->{set("themedHeaderIcon",!themedIcon);render(true);});
+            TextView titleView=add(head,single(label("flux play",31,ink,820)),0,46,9);
+            titleView.setGravity(CENTER_VERTICAL);
+            titleView.setAutoSizeTextTypeUniformWithConfiguration(17,31,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         }else add(head,single(label(title,30,ink,680)),0,W,0);
         return head;
     }
@@ -233,8 +237,12 @@ public class Main extends Activity {
         LinearLayout seg=add(parent,style(h(),surface,27,null),F,54,10);pad(seg,4,4);
         for(int i=0;i<names.length;i++){
             final int index=i;boolean active=i==selected;
-            LinearLayout option=add(seg,style(h(),active?tint:0,25,()->onClick.accept(index)),0,F,0);
-            option.setGravity(CENTER);option.setSelected(active);press(option);
+            LinearLayout option=add(seg,h(),0,F,i==0?0:4);
+            boolean rtl=parent.getLayoutDirection()==View.LAYOUT_DIRECTION_RTL;
+            int left=(rtl?i==names.length-1:i==0)?24:8;
+            int right=(rtl?i==0:i==names.length-1)?24:8;
+            group(option,active?tint:card,left,right,right,left,()->onClick.accept(index));
+            option.setGravity(CENTER);option.setSelected(active);
             if(symbols!=null)add(option,icon(symbols[i],active?on:sub),20,20,0);
             TextView text=add(option,single(label(names[i],14,active?on:sub,620)),W,W,symbols==null?0:7);
             text.setAutoSizeTextTypeUniformWithConfiguration(10,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
@@ -272,15 +280,23 @@ public class Main extends Activity {
         int y=keep&&scroll!=null?scroll.getScrollY():0;
         if(wash!=null)wash.cancel();
         selectedArt=null;washTone=bg;root.setBackgroundColor(bg);
+        float origin=dock instanceof PlayDock d?d.position:tab;
+        int direction=Integer.compare(tab,previousTab);
         root.removeAllViews();rows=null;input=null;previews=null;newsMode=enabled("newsTab");
         scroll=put(root,new ScrollView(this),F,F,TOP,0,0);scroll.setVerticalScrollBarEnabled(false);scroll.setClipToPadding(false);
         page=col();scroll.addView(page,new ScrollView.LayoutParams(F,W));
         if(tab==0)home();else if(tab==1){if(isLibrary())libraryPage();else newsPage();}else if(tab==2)stats();else you();
-        navigation(keep);
+        navigation(origin);
         floatingControls();
         insets();
         ScrollView sv=scroll;
-        if(y>0)sv.post(()->sv.scrollTo(0,y));if(!keep)enter(page);
+        if(y>0)sv.post(()->sv.scrollTo(0,y));if(!keep&&motion()){
+            if(previousTab==0&&direction==0)enter(page);
+            else {
+                page.setTranslationX(direction*dp(24));page.setAlpha(.25f);
+                page.animate().translationX(0).alpha(1).setDuration(ms(275)).setInterpolator(Expressive.SETTLE).start();
+            }
+        }
     }
     View indicator(FrameLayout tile,int mode,boolean selected){
         View mark=put(tile,style(new View(this),mode==2?tint:colors.indicator,26,null),
@@ -303,17 +319,18 @@ public class Main extends Activity {
             if(selected)add(row,icon(s_check,tint),24,24,5);
         }
     }
-    void navigation(boolean keep){
+    void navigation(float origin){
         boolean floating=p.getBoolean("floating",false),labels=p.getBoolean("labels",true);
-        dock=wide()?put(root,col(),88,F,LEFT,0,0):put(root,h(),F,W,BOTTOM,0,0);
+        String[] names={"Home",newsMode?"News":"Library","Playtime","You"};
+        int[] normal={s_home,newsMode?news:s_grid_view,R.drawable.stats,flux_menu};
+        int[] active={s_filled_home,newsMode?news_filled:s_filled_grid_view,stats_filled,flux_menu_filled};
+        PlayDock strip=new PlayDock(this,normal,active,origin);
+        dock=wide()?put(root,strip,88,F,LEFT,0,0):put(root,strip,F,W,BOTTOM,0,0);
         if(wide())dock.setGravity(CENTER);
-        int before=previousTab;previousTab=tab;
+        previousTab=tab;
         dock.setBaselineAligned(false);
         style(dock,bar,floating?30:0,null);
         dock.setElevation(dp(floating?5:0));dock.setClipToOutline(floating);
-        String[] names={"Home",newsMode?"News":"Library","Playtime","You"};
-        int[] normal={s_home,newsMode?news:s_grid_view,R.drawable.stats,s_person};
-        int[] active={s_filled_home,newsMode?news_filled:s_filled_grid_view,stats_filled,s_filled_person};
         for(int i=0;i<names.length;i++){
             final int j=i;boolean selected=tab==i;
             LinearLayout slot=add(dock,col(),wide()?F:0,labels?60:48,wide()?5:0);
@@ -323,9 +340,7 @@ public class Main extends Activity {
             slot.setSelected(selected);slot.setContentDescription(names[i]);
             slot.setOnClickListener(v->{if(p.getBoolean("haptics",true))v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);go(j);});
             FrameLayout tile=add(slot,new FrameLayout(this),56,38,0);
-            int mark=p.getInt("indicator",0);
-            View pill=indicator(tile,mark,selected);
-            ImageView symbol=put(tile,icon(selected?active[i]:normal[i],selected?(mark<2?colors.navIcon:tint):sub),27,27,CENTER,0,0);
+            ImageView symbol=strip.icons[i]=put(tile,icon(normal[i],sub),26,26,CENTER,0,0);
             symbol.setScaleType(ImageView.ScaleType.FIT_CENTER);
             if(labels){
                 TextView caption=add(slot,label(names[i],12,ink,500),F,20,0);
@@ -335,11 +350,8 @@ public class Main extends Activity {
                 caption.setAutoSizeTextTypeUniformWithConfiguration(9,12,1,android.util.TypedValue.COMPLEX_UNIT_SP);
                 caption.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             }
-            if(mark!=3&&selected&&before>=0&&before!=i&&motion()){
-                pill.setScaleX(.4f);pill.animate().scaleX(1).setDuration(ms(180))
-                    .setInterpolator(new android.view.animation.PathInterpolator(.2f,0,0,1)).start();
-            }
         }
+        strip.settle();
     }
     void insets(){
         if(dock==null)return;
@@ -401,7 +413,10 @@ public class Main extends Activity {
             put(f,tool(s_more_horiz,"Game details",0x990c121b,Color.WHITE,()->details(g,f)),44,44,TOP|RIGHT,13,10);
         }
         int size=big?58:46;
-        add(line,playButton(g,size),size,size,7);f.setOnClickListener(v->details(g,f));detailsOnHold(f,g);return f;
+        ImageView start=add(line,playButton(g,size),size,size,7);
+        start.setBackground(new Bloom(tint,big?10:8));start.setTag("launch");press(start);
+        if(big&&games.size()==1)Bloom.pop(this,start);
+        f.setOnClickListener(v->details(g,f));detailsOnHold(f,g);return f;
     }
     void dayPanel(){
         LinearLayout duo=add(page,h(),F,W,14);
@@ -427,7 +442,7 @@ public class Main extends Activity {
         pad(lucky,15,8+7*p.getInt("scale.Today",1));
         LinearLayout mini=add(lucky,h(),F,W,0);
         add(mini,single(label("Quick play",15,ink,590)),0,W,0);
-        add(mini,icon(s_shuffle,green),28,40,2);
+        add(mini,emblem(s_shuffle,green,8),38,38,2);
         add(lucky,label(games.isEmpty()?"Add games":"Pick for me",20,ink,680),F,W,10);
         add(lucky,label(games.size()==1?"1 game":games.size()+" games",13,ink,470),F,W,5);
         if(data.usage&&topGame!=null){
@@ -463,6 +478,13 @@ public class Main extends Activity {
         if(games.size()>1)add(actions,pill("Shuffle",false,()->pick(choice)),0,F,0);
         add(actions,pill("Play",true,()->launch(choice)),0,F,8);
     }
+    ImageView emblem(int glyph,int color,int petals){
+        ImageView v=icon(glyph,bg);
+        v.setBackground(new Bloom(color,petals));pad(v,8,8);
+        v.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        Bloom.pop(this,v);
+        return v;
+    }
     void quickTools(){
         section("Game tools",null,null);
         LinearLayout tools=add(page,h(),F,W,3);
@@ -471,29 +493,42 @@ public class Main extends Activity {
         int percent=battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
         LinearLayout power=add(tools,col(),0,F,0);
         group(power,surface,24,7,7,24,this::performance);pad(power,15,8+7*p.getInt("scale.Tools",1));
-        add(power,icon(s_pulse,green),26,26,0);
+        add(power,emblem(s_pulse,green,7),42,42,0);
         add(power,label("Performance",15,ink,620),F,W,10);
         add(power,label(percent>=0&&percent<=100?percent+"% battery":"Device status",13,sub,460),F,W,4);
         LinearLayout modeCard=add(tools,col(),0,F,5);
         group(modeCard,surface,7,24,24,7,this::mode);pad(modeCard,15,8+7*p.getInt("scale.Tools",1));
-        add(modeCard,icon(s_shield,tint),26,26,0);
+        add(modeCard,emblem(s_shield,tint,10),42,42,0);
         add(modeCard,label("Game mode",15,ink,620),F,W,10);
         add(modeCard,label((Session.wanted(p)||(Settings.canDrawOverlays(this)&&p.getBoolean("bubble",true)))?"Configured":"Set up",13,sub,460),F,W,4);
     }
     void group(View v,int fill,int tl,int tr,int br,int bl,Runnable run){
         v.setBackground(new RippleDrawable(ColorStateList.valueOf(light?0x19000000:0x27ffffff),
             Expressive.corners(this,fill,tl,tr,br,bl),Expressive.corners(this,Color.WHITE,tl,tr,br,bl)));
-        v.setOnClickListener(t->run.run());
+        v.setOnClickListener(t->run.run());press(v);
+    }
+    void homeMenu(){
+        LinearLayout menu=sheet("Menu");
+        item(menu,s_grid_view,"Library","All games",()->{dismiss();library();});
+        item(menu,s_search,"Search","Find a game",()->{dismiss();library();focusSearch();});
+        item(menu,s_sports_esports,"Game mode","Tools and overlay",()->{dismiss();mode();});
+        item(menu,s_palette,"Appearance","Colors and motion",()->{dismiss();appearance();});
+        item(menu,s_home,"Customize Home","Sections and featured games",()->{dismiss();homeSettings();});
     }
     void home(){
         LinearLayout head=header(null);
-        if(newsMode&&getResources().getConfiguration().screenWidthDp>=360)add(head,tool(s_grid_view,"All games",0,sub,this::library),44,44,0);
-        add(head,tool(s_search,"Search library",0,sub,()->{library();focusSearch();}),46,46,0);
-        add(head,tool(s_sports_esports,"Game mode",soft,tint,this::mode),46,46,4);
+        if(getResources().getConfiguration().screenWidthDp>=360)
+            add(head,tool(s_search,"Search library",0,sub,()->{library();focusSearch();}),43,43,0);
+        add(head,tool(flux_menu,"Menu",card,ink,this::homeMenu),43,43,4);
+        FrameLayout profile=add(head,style(new FrameLayout(this),tint,50,()->go(3)),44,44,10);
+        profile.setContentDescription("Your profile");
+        put(profile,style(new View(this),bg,50,null),40,40,CENTER,0,0);
+        ImageView face=put(profile,avatar(),36,36,CENTER,0,0);
+        if(face.getPaddingLeft()>0)pad(face,7,7);
         if(!loaded){loading(page,200);return;}
         if(games.isEmpty()){
             LinearLayout empty=add(page,style(col(),soft,28,null),F,W,0);pad(empty,22,22);
-            add(empty,icon(s_sports_esports,tint),48,48,0);
+            add(empty,emblem(s_sports_esports,tint,9),62,62,0);
             add(empty,label("Your games, together",25,ink,690),F,W,10);
             add(empty,label("No games found. Add an installed app or check your detection settings.",15,sub,450),F,W,8);
             add(empty,pill("Add games",true,this::picker),W,48,18);
@@ -1230,7 +1265,7 @@ public class Main extends Activity {
         toggle(page,s_apps,"Detect games","Show apps marked as games by Android","detect",true,()->{collect();render(true);scan();});
         toggle(page,s_public,"Online covers","Get daily artwork from Google Play and VALORANT map art from Riot.","art",true,null);
         item(page,s_add,"Add games","Include apps that Android missed",this::picker);
-        item(page,s_info,"Flux Play 1.5.6","About and privacy",this::about);
+        item(page,s_info,"Flux Play 1.6.0","About and privacy",this::about);
     }
     void playGames(){
         String id="com.google.android.play.games";
@@ -1238,7 +1273,7 @@ public class Main extends Activity {
         open(i!=null?i:new Intent(Intent.ACTION_VIEW,Uri.parse("https://play.google.com/store/apps/details?id="+id)));
     }
     void about(){
-        LinearLayout a=sheet("Flux Play 1.5.6");
+        LinearLayout a=sheet("Flux Play 1.6.0");
         add(a,label("Your library and usage records stay on this device. Online covers request game listings from Google Play and VALORANT map artwork from Riot. News uses Pocket Gamer and Android Central. Both online features can be turned off.",15,sub,450),F,W,8);
         add(a,label("Google Play Games opens separately. Flux Play doesn’t sign into your Google account or read achievements from other games.",15,sub,450),F,W,17);
         add(a,label("Material Symbols by Google  ·  Apache License 2.0",14,tint,500),F,W,18);
@@ -1351,13 +1386,15 @@ public class Main extends Activity {
     }
     void press(View v){
         v.setOnTouchListener((view,ev)->{
-            boolean down=ev.getActionMasked()==MotionEvent.ACTION_DOWN;
+            int event=ev.getActionMasked();
+            boolean down=event==MotionEvent.ACTION_DOWN;
             if(down&&p.getBoolean("haptics",true))view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
-            if(motion()&&(down||ev.getActionMasked()==MotionEvent.ACTION_UP||ev.getActionMasked()==MotionEvent.ACTION_CANCEL)){
-                view.animate().scaleX(down?.94f:1).scaleY(down?.9f:1).setDuration(ms(down?85:155)).start();
-                if(view.getBackground() instanceof RippleDrawable r&&r.getDrawable(0) instanceof GradientDrawable d)
-                    d.setCornerRadius(dp(down?12:25));
-            }return false;
+            if(motion()&&(down||event==MotionEvent.ACTION_UP||event==MotionEvent.ACTION_CANCEL)){
+                view.animate().scaleX(down?.93f:1).scaleY(down?.93f:1).rotation(down&&view instanceof ImageView?-9:0)
+                    .setDuration(ms(down?90:335)).setInterpolator(down?new android.view.animation.DecelerateInterpolator():
+                    new android.view.animation.OvershootInterpolator(1.9f)).start();
+            }
+            return false;
         });
     }
     void floatingControls(){
@@ -1366,7 +1403,7 @@ public class Main extends Activity {
         fab=null;
         if((tab==0||tab==1&&isLibrary())&&p.getBoolean("discoverButton",true)){
             fab=put(root,style(new LinearLayout(this),tint,14,this::discoverGames),W,56,BOTTOM|RIGHT,18,86);
-            fab.setGravity(CENTER_VERTICAL|LEFT);pad(fab,13,0);fab.setElevation(dp(5));
+            fab.setContentDescription("Discover games");fab.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);fab.setGravity(CENTER_VERTICAL|LEFT);pad(fab,13,0);fab.setElevation(dp(5));
             discoverIcon=add(fab,icon(discover,tint==0?ink:on),30,30,0);discoverIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
             discoverLabel=add(fab,single(label("Discover games",16,on,650)),W,W,10);
             discoverCollapsed=false;expandedWidth=0;
@@ -1374,7 +1411,7 @@ public class Main extends Activity {
         scroll.setOnScrollChangeListener(new View.OnScrollChangeListener(){
             public void onScrollChange(View v,int x,int y,int ox,int oy){
                 if(y==oy)return;
-                boolean down=y>0&&(y>oy||!v.canScrollVertically(1));
+                boolean down=y>0&&y>oy;
                 if(fab!=null)collapseDiscover(down);
             }
         });
@@ -1386,15 +1423,20 @@ public class Main extends Activity {
         if(resize!=null)resize.cancel();
         discoverCollapsed=collapsed;
         if(expandedWidth==0)expandedWidth=from;
-        android.animation.ValueAnimator size=android.animation.ValueAnimator.ofInt(from,collapsed?dp(56):expandedWidth);
+        int target=collapsed?dp(56):expandedWidth;
+        discoverLabel.setWidth(Math.max(0,expandedWidth-dp(66)));
+        android.animation.ValueAnimator size=android.animation.ValueAnimator.ofInt(from,target);
         resize=size;
-        size.setDuration(ms(180));
-        size.addUpdateListener(a->{android.view.ViewGroup.LayoutParams lp=fab.getLayoutParams();lp.width=(int)a.getAnimatedValue();fab.setLayoutParams(lp);});
-        size.start();
-        if(discoverLabel!=null){
-            discoverLabel.animate().alpha(collapsed?0:1).setDuration(ms(90)).withEndAction(()->discoverLabel.setVisibility(collapsed?View.INVISIBLE:View.VISIBLE)).start();
-        }
-        if(!collapsed&&discoverLabel!=null)discoverLabel.setVisibility(View.VISIBLE);
+        size.setDuration(ms(collapsed?250:195));
+        size.setInterpolator(Expressive.SETTLE);
+        size.addUpdateListener(a->{
+            int width=(int)a.getAnimatedValue();
+            float fraction=(width-dp(56))/(float)Math.max(1,expandedWidth-dp(56));
+            discoverLabel.setAlpha(Math.max(0,Math.min(1,(fraction-.35f)*1.6f)));
+            ViewGroup.LayoutParams lp=fab.getLayoutParams();
+            if(lp.width!=width){lp.width=width;fab.setLayoutParams(lp);}
+        });
+        if(motion())size.start();else size.end();
     }
     void choice(LinearLayout panel,String title,String key,int def,String[] names,Runnable after){
         int selected=p.getInt(key,def);

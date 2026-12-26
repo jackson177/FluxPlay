@@ -7,6 +7,7 @@ import android.view.View;
 import android.view.animation.PathInterpolator;
 
 final class Expressive {
+    static final PathInterpolator SETTLE = new PathInterpolator(.22f,.82f,.19f,1f);
     static GradientDrawable corners(Main a,int color,int tl,int tr,int br,int bl){
         GradientDrawable d=new GradientDrawable();
         d.setColor(color);

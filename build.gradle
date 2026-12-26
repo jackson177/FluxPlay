@@ -6,8 +6,8 @@ android {
         applicationId 'dev.fluxwave.play'
         minSdk 29
         targetSdk 35
-        versionCode 16
-        versionName '1.5.6'
+        versionCode 17
+        versionName '1.6.0'
     }
     sourceSets.main {
         manifest.srcFile 'AndroidManifest.xml'
@@ -22,3 +22,13 @@ android {
 }
 
 
+android.sourceSets.test.java.srcDirs = ['tests']
+android.testOptions.unitTests.includeAndroidResources = true
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16.1'
+}
+tasks.withType(Test).configureEach {
+    systemProperty "robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2"
+    testLogging { showStandardStreams = true; exceptionFormat = "full"; events "passed", "failed" }
+}
