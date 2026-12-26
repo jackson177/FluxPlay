@@ -10,12 +10,17 @@
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/home.jpg" width="31%" alt="Home showing featured games and quick play">
-  <img src="docs/screenshots/library.jpg" width="31%" alt="Library with search and connected filters">
-  <img src="docs/screenshots/stats.jpg" width="31%" alt="Playtime with a seven-day chart">
+  <a href="docs/screenshots/home.webp"><img src="docs/screenshots/home.webp" width="31%" alt="Home with the Statics cover and recent games"></a>
+  <a href="docs/screenshots/library.webp"><img src="docs/screenshots/library.webp" width="31%" alt="Library with game artwork and filters"></a>
+  <a href="docs/screenshots/playtime.webp"><img src="docs/screenshots/playtime.webp" width="31%" alt="Seven-day playtime and weekly recap"></a>
 </p>
 
-Captured in an Android 13 simulation using fictional games, artwork and session data.
+<p align="center">
+  <a href="docs/screenshots/news.webp"><img src="docs/screenshots/news.webp" width="23%" alt="Game news feed"></a>
+  <a href="docs/screenshots/calendar.webp"><img src="docs/screenshots/calendar.webp" width="23%" alt="Activity calendar with game icons"></a>
+  <a href="docs/screenshots/menu.webp"><img src="docs/screenshots/menu.webp" width="23%" alt="Home menu and customization shortcuts"></a>
+  <a href="docs/screenshots/profile.webp"><img src="docs/screenshots/profile.webp" width="23%" alt="Player profile and game tools"></a>
+</p>
 
 ## Start playing
 
