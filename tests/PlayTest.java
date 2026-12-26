@@ -83,6 +83,13 @@ public class PlayTest {
         main.collapseDiscover(false);layout();
         assertEquals(width,main.fab.getWidth());
     }
+    @Test public void carousel(){
+        CoverDeck deck=(CoverDeck)main.page.getChildAt(1);
+        assertTrue(deck.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD,null));
+        assertEquals("sample.game1",main.featured);
+        assertTrue(deck.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD,null));
+        assertEquals("sample.game0",main.featured);
+    }
     @Test public void empty(){
         main.data=new Games();main.collect();main.render(true);layout();
         assertTrue(main.games.isEmpty());

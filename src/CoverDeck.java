@@ -47,6 +47,8 @@ final class CoverDeck extends ViewGroup {
             addView(tile,new LayoutParams(-1,-1));
         }
         page=selected=pos;selectArt();
+        View start=getChildAt(selected).findViewWithTag("launch");
+        if(start!=null)Bloom.pop(host,start);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
     }
     private void selectArt(){
@@ -97,6 +99,21 @@ final class CoverDeck extends ViewGroup {
             v.setImportantForAccessibility(i==selected?IMPORTANT_FOR_ACCESSIBILITY_AUTO:IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         }
         invalidate();
+    }
+    // Software canvases (including bitmap previews) ignore clipToOutline.
+    private final Path previewClip=new Path();
+    @Override protected boolean drawChild(Canvas canvas,View child,long time){
+        if(canvas.isHardwareAccelerated())return super.drawChild(canvas,child,time);
+        Rect r=bounds[indexOfChild(child)];
+        float radiusPx=Math.min(radius,r.width()*.5f);
+        previewClip.rewind();
+        previewClip.addRoundRect(child.getX()+r.left,r.top,child.getX()+r.right,r.bottom,
+            radiusPx,radiusPx,Path.Direction.CW);
+        int state=canvas.save();
+        canvas.clipPath(previewClip);
+        boolean more=super.drawChild(canvas,child,time);
+        canvas.restoreToCount(state);
+        return more;
     }
     @Override protected void dispatchDraw(Canvas c){
         super.dispatchDraw(c);

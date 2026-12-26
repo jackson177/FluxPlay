@@ -206,7 +206,7 @@ public class Main extends Activity {
         v.setBackground(circle);v.setClipToOutline(true);return v;
     }
     TextView pill(String text,boolean primary,Runnable action){
-        TextView v=center(single(label(text,14,primary?on:tint,630)));pad(v,14,0);v.setMinHeight(dp(46));return style(v,primary?tint:soft,25,action);
+        TextView v=center(label(text,14,primary?on:tint,630));v.setMaxLines(1);pad(v,14,0);v.setMinHeight(dp(46));return style(v,primary?tint:soft,25,action);
     }
     ImageView playButton(Game g,int size){
         ImageView v=tool(play,"Play "+g.name,tint,on,()->launch(g));pad(v,size/4,size/4);return style(v,tint,size/3,()->launch(g));
@@ -562,7 +562,7 @@ public class Main extends Activity {
                         for(Game g:choices){
                             LinearLayout cell=add(strip,style(col(),0,18,()->launch(g)),width,94+size*10,0);cell.setGravity(CENTER);
                             add(cell,gameIcon(g),57+size*10,57+size*10,0);
-                            add(cell,center(single(label(g.name,12,ink,550))),width-6,W,7);detailsOnHold(cell,g);
+                            TextView name=add(cell,center(label(g.name,12,ink,550)),width-6,W,7);name.setMaxLines(1);name.setEllipsize(TextUtils.TruncateAt.END);detailsOnHold(cell,g);
                         }
                     }
                     break;
