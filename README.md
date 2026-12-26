@@ -1,26 +1,86 @@
+<p align="center">
+  <img src="docs/icon.png" width="128" alt="Flux Play app icon">
+</p>
+
 <h1 align="center">Flux Play</h1>
 
-<p align="center">A game launcher for Android 10+ with a customizable library, playtime charts and in-game tools.</p>
+<p align="center">A game launcher with a customizable library, playtime charts and in-game tools.</p>
+
 <p align="center">
-  <a href="https://github.com/jackson177/FluxPlay/releases/download/v1.6.0/FluxPlay.apk"><strong>Download Flux Play 1.6.0</strong></a> ·
+  <img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 10 or newer">
+  <img src="https://img.shields.io/badge/Version-1.6.0-2A3365?style=flat-square" alt="Version 1.6.0">
+</p>
+
+<p align="center">
+  <a href="https://github.com/jackson177/FluxPlay/releases/download/v1.6.0/FluxPlay.apk"><img src="https://img.shields.io/badge/Download-Flux%20Play%201.6.0-F26B3A?style=for-the-badge&logo=android&logoColor=white" alt="Download Flux Play 1.6.0"></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/jackson177/FluxPlay/releases/tag/v1.6.0">Release notes and checksum</a> ·
   <a href="https://github.com/jackson177/FluxPlay/issues">Report an issue</a>
 </p>
 
+<p align="center">
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#start-playing">Start playing</a> ·
+  <a href="#permissions-and-privacy">Privacy</a> ·
+  <a href="#build">Build</a>
+</p>
+
 ## Screenshots
 
-<p align="center">
-  <a href="docs/screenshots/home.webp"><img src="docs/screenshots/home.webp" width="31%" alt="Home with the Statics cover and recent games"></a>
-  <a href="docs/screenshots/library.webp"><img src="docs/screenshots/library.webp" width="31%" alt="Library with game artwork and filters"></a>
-  <a href="docs/screenshots/playtime.webp"><img src="docs/screenshots/playtime.webp" width="31%" alt="Seven-day playtime and weekly recap"></a>
-</p>
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="docs/screenshots/home.webp"><img src="docs/screenshots/home.webp" width="250" alt="Home screen in Flux Play"></a><br>
+      <strong>Home</strong><br>
+      <sub>Resume a game, reach recent titles or let Quick play pick one.</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="docs/screenshots/library.webp"><img src="docs/screenshots/library.webp" width="250" alt="Library screen in Flux Play"></a><br>
+      <strong>Library</strong><br>
+      <sub>Browse games with artwork, filters and collections.</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="docs/screenshots/playtime.webp"><img src="docs/screenshots/playtime.webp" width="250" alt="Playtime screen in Flux Play"></a><br>
+      <strong>Playtime</strong><br>
+      <sub>Daily bars and a weekly recap of your play.</sub>
+    </td>
+  </tr>
+</table>
 
-<p align="center">
-  <a href="docs/screenshots/news.webp"><img src="docs/screenshots/news.webp" width="23%" alt="Game news feed"></a>
-  <a href="docs/screenshots/calendar.webp"><img src="docs/screenshots/calendar.webp" width="23%" alt="Activity calendar with game icons"></a>
-  <a href="docs/screenshots/menu.webp"><img src="docs/screenshots/menu.webp" width="23%" alt="Home menu and customization shortcuts"></a>
-  <a href="docs/screenshots/profile.webp"><img src="docs/screenshots/profile.webp" width="23%" alt="Player profile and game tools"></a>
-</p>
+<details>
+<summary><strong>See 4 more screenshots</strong></summary>
+<br>
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="docs/screenshots/news.webp"><img src="docs/screenshots/news.webp" width="250" alt="Game news screen in Flux Play"></a><br>
+      <strong>Game news</strong><br>
+      <sub>Read the latest Android gaming headlines.</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="docs/screenshots/calendar.webp"><img src="docs/screenshots/calendar.webp" width="250" alt="Activity calendar screen in Flux Play"></a><br>
+      <strong>Activity calendar</strong><br>
+      <sub>See which game you played most each day.</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="docs/screenshots/menu.webp"><img src="docs/screenshots/menu.webp" width="250" alt="Menu screen in Flux Play"></a><br>
+      <strong>Menu</strong><br>
+      <sub>Shortcuts to search, game mode and appearance.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="docs/screenshots/profile.webp"><img src="docs/screenshots/profile.webp" width="250" alt="Your profile screen in Flux Play"></a><br>
+      <strong>Your profile</strong><br>
+      <sub>Game stats, badges and in-game tools.</sub>
+    </td>
+  </tr>
+</table>
+
+</details>
 
 ## Start playing
 
@@ -29,13 +89,16 @@
 3. Pin favorites for quick access or organize the library into collections. Use **Menu → Customize Home** to choose and reorder sections.
 4. Open **Playtime** to see today, the past week or the past 30 days. Usage Access is optional. A daily goal tracks your progress without blocking games.
 
-## New in 1.6.0
+<details>
+<summary><strong>New in 1.6.0</strong></summary>
 
 The Play button and tool icons spring into place. Drag along the navigation bar or tablet rail and the icon fills as the indicator arrives. Scroll down to shrink Discover games into a square, then scroll up to bring the label back.
 
 Tap the Flux logo to switch its tint. The profile ring uses your accent color. Open **You → Appearance** to adjust the theme, animation speed or Reduce motion.
 
 [Full changelog](docs/1.6.0.md) · [Earlier versions](docs/history.md)
+
+</details>
 
 ## Permissions and privacy
 
